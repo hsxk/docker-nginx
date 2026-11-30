@@ -13,7 +13,21 @@ SPEC.loader.exec_module(WATCH)
 class NginxVersionWatchTests(unittest.TestCase):
     def test_pinned_version_from_real_dockerfile(self):
         dockerfile = (Path(__file__).resolve().parents[1] / "mainline/alpine/Dockerfile").read_text()
-        self.assertEqual(WATCH.current_version(dockerfile), (1, 31, 9))
+        import re
+
+        # The independently pinned official image must match the source version.
+        base = re.search(r"^ARG NGINX_FROM_IMAGE=nginx:(\d+)\.(\d+)\.(\d+)-alpine[\d.]+-slim$", dockerfile, re.MULTILINE)
+        self.assertIsNotNone(base, "Missing versioned official Alpine slim image")
+        self.assertEqual(WATCH.current_version(dockerfile), tuple(map(int, base.groups())))
+
+    def test_parses_single_and_double_digit_patch_versions(self):
+        for version, expected in [("1.31.9", (1, 31, 9)), ("1.31.10", (1, 31, 10)), ("1.33.0", (1, 33, 0))]:
+            with self.subTest(version=version):
+                self.assertEqual(WATCH.current_version(f"ARG NGINX_VERSION={version}\n"), expected)
+
+    def test_mainline_versions_are_ordered_numerically(self):
+        releases = [{"tag_name": "release-1.31.9"}, {"tag_name": "release-1.31.10"}]
+        self.assertEqual(WATCH.latest_mainline(releases), (1, 31, 10))
 
     def test_fail_closed_if_version_missing(self):
         with self.assertRaises(ValueError):

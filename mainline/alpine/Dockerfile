@@ -30,9 +30,9 @@
 #
 # Keep all three values in lock-step. The first build guard below fails if the
 # official image's embedded NGINX_VERSION ever disagrees with this source build.
-ARG NGINX_VERSION=1.31.9
-ARG NGINX_FROM_IMAGE=nginx:1.31.9-alpine3.24-slim
-ARG NGINX_FROM_DIGEST=sha256:5bfced78d24d644270bedb0a9968697042e38d5c03fb6354603df025279c1cbe
+ARG NGINX_VERSION=1.31.10
+ARG NGINX_FROM_IMAGE=nginx:1.31.10-alpine3.24-slim
+ARG NGINX_FROM_DIGEST=sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc
 FROM ${NGINX_FROM_IMAGE}@${NGINX_FROM_DIGEST} AS builder
 ARG NGINX_VERSION
 
@@ -43,7 +43,7 @@ RUN set -eux; \
 # ─── Pinned source versions (bump deliberately) ─────────────────────────────
 # All refs are pinned to immutable commit SHAs / signed release tags. The NGINX
 # tarball checksum must be updated together with NGINX_VERSION.
-ARG NGINX_SHA256=a11c5eeee2e257f4478f0e649f84b0040787d277d2d3e5233952aa6b6dcb80ad
+ARG NGINX_SHA256=a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3
 
 # Keep build-time headers and runtime libssl/libcrypto on the same Alpine
 # package revision. Alpine 3.24 currently ships OpenSSL 3.5.9-r1 on the release
