@@ -22,6 +22,8 @@ replacement/clearing semantics, but it is not used to invent a global policy.
 
 ## Published image
 
+**Source upgrade candidate:** NGINX 1.31.10 (2026-11-23) fixes CVE-2026-132779. The release candidate is subject to the full CI matrix and registry publication checks; the published version and digest below remain the last verified release until those checks succeed.
+
 Docker Hub: [`hsxk/nginx`](https://hub.docker.com/r/hsxk/nginx)
 
 The published release is **NGINX 1.31.9**, available for both
@@ -46,8 +48,8 @@ docker pull hsxk/nginx:1.31.9@sha256:73a0ff84a4eb3f1f2fe4a23378e613d22cb303ea363
 ```
 
 This is the digest of **`hsxk/nginx`**, not the upstream base image.
-The official upstream `nginx:1.31.9-alpine3.24-slim` has a different
-pinned digest in [`mainline/alpine/Dockerfile`](mainline/alpine/Dockerfile).
+The official upstream base for the published 1.31.9 image has a different
+digest from the custom-image index above; the current source pins are listed below.
 The Docker Hub `latest` tag was updated to this same 1.31.9 release, but
 production deployments should continue to use the immutable digest.
 
@@ -77,8 +79,8 @@ successful main publication.
 
 | Component               | Version / immutable ref                         | Notes                              |
 |-------------------------|-------------------------------------------------|------------------------------------|
-| NGINX                   | `1.31.9`                                       | source SHA256 verified             |
-| Official base           | `nginx:1.31.9-alpine3.24-slim`                | pinned by OCI index digest         |
+| NGINX                   | `1.31.10`                                       | source SHA256 verified             |
+| Official base           | `nginx:1.31.10-alpine3.24-slim`                | pinned by OCI index digest         |
 | Alpine                  | `3.24`                                          | from official slim image           |
 | OpenSSL                 | `3.5.9-r1`                                      | build + runtime package pinned      |
 | headers-more-nginx      | `0.40`                                           | tarball SHA256 verified            |
@@ -116,24 +118,24 @@ Every external source is pinned to either an immutable git commit SHA or a
 release tag whose tarball is SHA256-verified at build time — flip a version
 and the matching `*_SHA256` ARG together when bumping.
 
-For this release, the NGINX source tarball SHA256 is
-`a11c5eeee2e257f4478f0e649f84b0040787d277d2d3e5233952aa6b6dcb80ad`.
+For the 1.31.10 source candidate, the NGINX source tarball SHA256 is
+`a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3`.
 The official base image index is pinned to
-`sha256:5bfced78d24d644270bedb0a9968697042e38d5c03fb6354603df025279c1cbe`.
+`sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc`.
 
 ### How this compares to the official `nginx:alpine`
 
 Worth being precise, because the gap is narrower than it used to be. As of
-1.31.9 the official image is *also* built with `--with-http_v3_module` against
+1.31.10 the official image is *also* built with `--with-http_v3_module` against
 OpenSSL 3.5.x — HTTP/3 is no longer a reason to leave it. This image now uses
-the official `nginx:1.31.9-alpine3.24-slim` image itself as the immutable
+the official `nginx:1.31.10-alpine3.24-slim` image itself as the immutable
 runtime/build base, pinned to multi-arch digest
-`sha256:5bfced78d24d644270bedb0a9968697042e38d5c03fb6354603df025279c1cbe`.
+`sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc`.
 What this image adds is the third-party module set and opinionated config:
 
 | | official `nginx:alpine` | this image |
 |---|---|---|
-| nginx / OpenSSL | 1.31.9 / 3.5.x | 1.31.9 / 3.5.9 |
+| nginx / OpenSSL | 1.31.10 / 3.5.x | 1.31.10 / 3.5.9 |
 | HTTP/3 (QUIC) | yes | yes |
 | Brotli | — | `ngx_brotli` |
 | `headers-more` | — | yes |
