@@ -22,7 +22,7 @@ replacement/clearing semantics, but it is not used to invent a global policy.
 
 ## Published image
 
-**Source upgrade candidate:** NGINX 1.31.10 (2026-11-23) fixes CVE-2026-132779. The release candidate is subject to the full CI matrix and registry publication checks; the published version and digest below remain the last verified release until those checks succeed.
+**Source upgrade candidate:** NGINX 1.31.11 (2026-12-09) fixes CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133, CVE-2026-141135, and CVE-2026-141138; the image also moves to OpenSSL 3.5.10 and a patched BusyBox. The release candidate is subject to the full CI matrix and registry publication checks; the published version and digest below remain the last verified release until those checks succeed.
 
 Docker Hub: [`hsxk/nginx`](https://hub.docker.com/r/hsxk/nginx)
 
@@ -79,10 +79,10 @@ successful main publication.
 
 | Component               | Version / immutable ref                         | Notes                              |
 |-------------------------|-------------------------------------------------|------------------------------------|
-| NGINX                   | `1.31.10`                                       | source SHA256 verified             |
-| Official base           | `nginx:1.31.10-alpine3.24-slim`                | pinned by OCI index digest         |
+| NGINX                   | `1.31.11`                                       | source SHA256 verified             |
+| Official base           | `nginx:1.31.11-alpine3.24-slim`                | pinned by OCI index digest         |
 | Alpine                  | `3.24`                                          | from official slim image           |
-| OpenSSL                 | `3.5.9-r1`                                      | build + runtime package pinned      |
+| OpenSSL                 | `3.5.10-r0`                                      | build + runtime package pinned      |
 | headers-more-nginx      | `0.40`                                           | tarball SHA256 verified            |
 | ngx_brotli              | `a71f9312c2deb28875acc7bacfdd5695a111aa53`    | google/ngx_brotli                  |
 | ngx_cache_purge         | `a6da1352f52a8a02dd6828e88c39ed42fddcee96`    | upstream lists tested through 1.29; this image runs a live purge smoke test |
@@ -118,24 +118,24 @@ Every external source is pinned to either an immutable git commit SHA or a
 release tag whose tarball is SHA256-verified at build time — flip a version
 and the matching `*_SHA256` ARG together when bumping.
 
-For the 1.31.10 source candidate, the NGINX source tarball SHA256 is
-`a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3`.
+For the 1.31.11 source candidate, the NGINX source tarball SHA256 is
+`70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e`.
 The official base image index is pinned to
-`sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc`.
+`sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865`.
 
 ### How this compares to the official `nginx:alpine`
 
 Worth being precise, because the gap is narrower than it used to be. As of
-1.31.10 the official image is *also* built with `--with-http_v3_module` against
+1.31.11 the official image is *also* built with `--with-http_v3_module` against
 OpenSSL 3.5.x — HTTP/3 is no longer a reason to leave it. This image now uses
-the official `nginx:1.31.10-alpine3.24-slim` image itself as the immutable
+the official `nginx:1.31.11-alpine3.24-slim` image itself as the immutable
 runtime/build base, pinned to multi-arch digest
-`sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc`.
+`sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865`.
 What this image adds is the third-party module set and opinionated config:
 
 | | official `nginx:alpine` | this image |
 |---|---|---|
-| nginx / OpenSSL | 1.31.10 / 3.5.x | 1.31.10 / 3.5.9 |
+| nginx / OpenSSL | 1.31.11 / 3.5.x | 1.31.11 / 3.5.10 |
 | HTTP/3 (QUIC) | yes | yes |
 | Brotli | — | `ngx_brotli` |
 | `headers-more` | — | yes |

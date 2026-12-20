@@ -30,9 +30,9 @@
 #
 # Keep all three values in lock-step. The first build guard below fails if the
 # official image's embedded NGINX_VERSION ever disagrees with this source build.
-ARG NGINX_VERSION=1.31.10
-ARG NGINX_FROM_IMAGE=nginx:1.31.10-alpine3.24-slim
-ARG NGINX_FROM_DIGEST=sha256:c293b28729906d97fa5302fce3bd79bd27a3ea9a5d9604e21c6ff0ebf14549fc
+ARG NGINX_VERSION=1.31.11
+ARG NGINX_FROM_IMAGE=nginx:1.31.11-alpine3.24-slim
+ARG NGINX_FROM_DIGEST=sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865
 FROM ${NGINX_FROM_IMAGE}@${NGINX_FROM_DIGEST} AS builder
 ARG NGINX_VERSION
 
@@ -43,12 +43,12 @@ RUN set -eux; \
 # ─── Pinned source versions (bump deliberately) ─────────────────────────────
 # All refs are pinned to immutable commit SHAs / signed release tags. The NGINX
 # tarball checksum must be updated together with NGINX_VERSION.
-ARG NGINX_SHA256=a9b690957fca84abdae8a9b52d66b1bb459282d7f01fe4b94b498ed8e977bdb3
+ARG NGINX_SHA256=70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e
 
 # Keep build-time headers and runtime libssl/libcrypto on the same Alpine
-# package revision. Alpine 3.24 currently ships OpenSSL 3.5.9-r1 on the release
+# package revision. Alpine 3.24 currently ships OpenSSL 3.5.10-r0 on the release
 # architectures used here (amd64/arm64).
-ARG OPENSSL_PACKAGE_VERSION=3.5.9-r1
+ARG OPENSSL_PACKAGE_VERSION=3.5.10-r0
 
 ARG HEADERS_MORE_VERSION=0.40
 ARG HEADERS_MORE_SHA256=c14cb5e6c998590c209efbf77bd7637ce2cab02332e4192756a8af5b26ba4284
@@ -282,7 +282,7 @@ FROM ${NGINX_FROM_IMAGE}@${NGINX_FROM_DIGEST}
 ARG NGINX_VERSION
 ARG NGINX_FROM_IMAGE
 ARG NGINX_FROM_DIGEST
-ARG OPENSSL_PACKAGE_VERSION=3.5.9-r1
+ARG OPENSSL_PACKAGE_VERSION=3.5.10-r0
 
 RUN set -eux; \
     image_version="$(nginx -v 2>&1 | sed 's#^nginx version: nginx/##')"; \
@@ -304,14 +304,19 @@ ARG ENABLE_NJS_XML=0
 # Runtime image setup.
 # - nginx user/group already come from the pinned official base.
 # - Install only runtime libraries; njs XML libs remain opt-in.
+# - Upgrade the base's busybox (CVE-2026-140044, fixed in 1.37.0-r32) and zlib
+#   (keeps runtime in step with the builder's zlib-dev). Named packages only:
+#   a blanket `apk upgrade` could restore the package-owned nginx binary.
 # - Remove the official image's default vhost so our fallback contract wins.
 # - Remove any packaged dynamic modules so only modules built above are loaded.
 # - Keep logs on stdout/stderr; do not declare a VOLUME that would shadow them.
 RUN set -eux; \
     test "$(id -u nginx)" = "101"; \
+    apk upgrade --no-cache busybox busybox-binsh ssl_client zlib; \
+    apk info -e 'busybox>=1.37.0-r32' 'ssl_client>=1.37.0-r32'; \
     apk add --no-cache \
       ca-certificates tzdata pcre2 zlib brotli-libs "openssl=${OPENSSL_PACKAGE_VERSION}"; \
-    test "$(openssl version | awk '{print $2}')" = "3.5.9"; \
+    test "$(openssl version | awk '{print $2}')" = "3.5.10"; \
     if [ "${ENABLE_ZSTD}"    = "1" ]; then apk add --no-cache zstd-libs; fi; \
     if [ "${ENABLE_GEOIP2}"  = "1" ]; then apk add --no-cache libmaxminddb; fi; \
     if [ "${ENABLE_NJS_XML}" = "1" ]; then apk add --no-cache libxml2 libxslt; fi; \
@@ -325,7 +330,7 @@ RUN set -eux; \
     ln -sf /dev/stdout /var/log/nginx/access.log; \
     ln -sf /dev/stderr /var/log/nginx/error.log
 
-# nginx binary + modules are built from the exact same 1.31.9 source/configure
+# nginx binary + modules are built from the exact same pinned source/configure
 # invocation, so dynamic-module ABI cannot drift away from the runtime binary.
 COPY --from=builder /usr/sbin/nginx         /usr/sbin/nginx
 COPY --from=builder /usr/lib/nginx/modules/ /usr/lib/nginx/modules/
