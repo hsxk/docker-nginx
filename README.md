@@ -22,41 +22,46 @@ replacement/clearing semantics, but it is not used to invent a global policy.
 
 ## Published image
 
-**Source upgrade candidate:** NGINX 1.31.11 (2026-12-09) fixes CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133, CVE-2026-141135, and CVE-2026-141138; the image also moves to OpenSSL 3.5.10 and a patched BusyBox. The release candidate is subject to the full CI matrix and registry publication checks; the published version and digest below remain the last verified release until those checks succeed.
-
 Docker Hub: [`hsxk/nginx`](https://hub.docker.com/r/hsxk/nginx)
 
-The published release is **NGINX 1.31.9**, available for both
+The published release is **NGINX 1.31.11**, available for both
 `linux/amd64` and `linux/arm64`. GitHub Actions release
-[run #102](https://github.com/hsxk/docker-nginx/actions/runs/44483472795)
-completed successfully on 2026-11-19, passed all seven build flavors and the
+[run #109](https://github.com/hsxk/docker-nginx/actions/runs/50634100691)
+completed successfully on 2026-12-20, passed all seven build flavors and the
 Trivy gate, pushed the multi-platform image to Docker Hub, and validated both
 architectures against the registry.
 
 **Published custom-image OCI index digest:**
 
 ```text
-sha256:73a0ff84a4eb3f1f2fe4a23378e613d22cb303ea363da465abd144e34b0aea1d
+sha256:b79675f6fda9b091904a1ecf45c4660e92857d2c70a23edeb7d4c4a974dfbacd
 ```
 
 ```sh
-docker pull hsxk/nginx:1.31.9
-docker buildx imagetools inspect hsxk/nginx:1.31.9
+docker pull hsxk/nginx:1.31.11
+docker buildx imagetools inspect hsxk/nginx:1.31.11
 
 # For immutable production pinning, use the custom-image index digest.
-docker pull hsxk/nginx:1.31.9@sha256:73a0ff84a4eb3f1f2fe4a23378e613d22cb303ea363da465abd144e34b0aea1d
+docker pull hsxk/nginx:1.31.11@sha256:b79675f6fda9b091904a1ecf45c4660e92857d2c70a23edeb7d4c4a974dfbacd
 ```
 
 This is the digest of **`hsxk/nginx`**, not the upstream base image.
-The official upstream base for the published 1.31.9 image has a different
+The official upstream base for the published 1.31.11 image has a different
 digest from the custom-image index above; the current source pins are listed below.
-The Docker Hub `latest` tag was updated to this same 1.31.9 release, but
+The Docker Hub `latest` tag was updated to this same 1.31.11 release, but
 production deployments should continue to use the immutable digest.
+
+**Security notice (2026-12-20):** The historical `hsxk/nginx:1.31.10` and
+`hsxk/nginx:1.31.9` tags predate the December 9 upstream security fixes
+(CVE-2026-137663, CVE-2026-141128, CVE-2026-141132, CVE-2026-141133,
+CVE-2026-141135, CVE-2026-141138). They also carry OpenSSL 3.5.9 and a BusyBox
+affected by CVE-2026-140044; 1.31.11 ships OpenSSL 3.5.10 and a patched
+BusyBox. Do not deploy the older tags to production.
 
 **Security notice (2026-11-19):** The historical `hsxk/nginx:1.31.8`
 tag predates the November 18 upstream security fixes, including
 CVE-2026-123007, CVE-2026-121810, and CVE-2026-123634. Do not deploy it
-to production; update to `hsxk/nginx:1.31.9` and verify the running binary.
+to production; update to `hsxk/nginx:1.31.11` and verify the running binary.
 Release tags are immutable and are **not** backpatched.
 
 **Security notice (2026-10-24):** The older published `hsxk/nginx:1.31.6`
@@ -82,7 +87,7 @@ successful main publication.
 | NGINX                   | `1.31.11`                                       | source SHA256 verified             |
 | Official base           | `nginx:1.31.11-alpine3.24-slim`                | pinned by OCI index digest         |
 | Alpine                  | `3.24`                                          | from official slim image           |
-| OpenSSL                 | `3.5.10-r0`                                      | build + runtime package pinned      |
+| OpenSSL                 | `3.5.10-r0`                                     | build + runtime package pinned      |
 | headers-more-nginx      | `0.40`                                           | tarball SHA256 verified            |
 | ngx_brotli              | `a71f9312c2deb28875acc7bacfdd5695a111aa53`    | google/ngx_brotli                  |
 | ngx_cache_purge         | `a6da1352f52a8a02dd6828e88c39ed42fddcee96`    | upstream lists tested through 1.29; this image runs a live purge smoke test |
@@ -118,7 +123,7 @@ Every external source is pinned to either an immutable git commit SHA or a
 release tag whose tarball is SHA256-verified at build time — flip a version
 and the matching `*_SHA256` ARG together when bumping.
 
-For the 1.31.11 source candidate, the NGINX source tarball SHA256 is
+For this release, the NGINX source tarball SHA256 is
 `70a9423c0adb82c6092ce2aed7b724c0fb5a50ca15749b1be36f5d76eb19915e`.
 The official base image index is pinned to
 `sha256:16e1ee2677b0d3bd86f318c5d92e53e77fd84ee60a51313f712b805367059865`.
@@ -293,7 +298,7 @@ configuration** gives you a working HTTP/3 server on a self-signed cert:
 ```sh
 docker run -d --name nginx \
   -p 80:80/tcp -p 443:443/tcp -p 443:443/udp \
-  hsxk/nginx:1.31.9
+  hsxk/nginx:1.31.11
 # → https://localhost/  shows "It works."   (browser will warn — self-signed)
 # → https://localhost/healthz  returns 200 ok
 ```
@@ -312,7 +317,7 @@ docker run -d --name nginx \
   -p 80:80 -p 443:443/tcp -p 443:443/udp \
   -v $PWD/my-conf.d:/etc/nginx/conf.d:ro \
   -v letsencrypt:/etc/letsencrypt \
-  hsxk/nginx:1.31.9
+  hsxk/nginx:1.31.11
 ```
 
 The moment you mount anything into `conf.d/`, the built-in default is
